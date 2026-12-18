@@ -21,9 +21,11 @@ requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
 
 [tool.poetry]
-name = "MeetSummarizer"
+name = "meetsummarizer"
 version = "0.1.0"
-package-mode = false # Отключить режим пакета (для FastAPI)
+description = ""
+authors = ["Alexander Kokorin"]
+packages = [{ include = "backend" }]
 
 [dependency-groups]
 lint = [
