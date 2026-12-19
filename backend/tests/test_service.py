@@ -96,9 +96,7 @@ async def test_analyze_rate_limit():
 @pytest.mark.asyncio
 async def test_analyze_timeout():
     client = MagicMock()
-    client.chat.completions.create = AsyncMock(
-        side_effect=APITimeoutError(request=MagicMock())
-    )
+    client.chat.completions.create = AsyncMock(side_effect=APITimeoutError(request=MagicMock()))
     service = MeetingAnalyzerService(client=client)
 
     with pytest.raises(LLMServiceError) as exc_info:

@@ -1,6 +1,6 @@
 import os
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import AsyncIterator
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -15,10 +15,7 @@ load_dotenv()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """
-    Управляет ресурсами приложения:
-    создает AI-сервис при запуске и закрывает клиент при остановке
-    """
+    """Управляет жизненным циклом AI-сервиса приложения"""
     analyzer_service = MeetingAnalyzerService()
     app.state.analyzer_service = analyzer_service
 
@@ -32,6 +29,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(
     title="MeetSummarizer API",
     version="1.0.0",
+    docs_url="/api/docs",
+    openapi_url="/api/openapi.json",
     lifespan=lifespan,
 )
 
@@ -43,11 +42,7 @@ def get_allowed_origins() -> list[str]:
         "http://localhost:5173",
     )
 
-    return [
-        origin.strip()
-        for origin in origins.split(",")
-        if origin.strip()
-    ]
+    return [origin.strip() for origin in origins.split(",") if origin.strip()]
 
 
 app.add_middleware(
@@ -59,12 +54,18 @@ app.add_middleware(
 
 
 def get_analyzer_service(request: Request) -> MeetingAnalyzerService:
-    """Получает общий экземпляр AI-сервиса из состояния приложения."""
-    return request.app.state.analyzer_service
+    """Получает общий экземпляр AI-сервиса из состояния приложения"""
+    service: MeetingAnalyzerService | None = getattr(request.app.state, "analyzer_service", None)
+
+    if service is None:
+        raise RuntimeError("AI-сервис не был инициализирован.")
+
+    return service
 
 
 @app.get("/api/health")
 async def health_check() -> dict[str, str]:
+    """Проверяет доступность API"""
     return {"status": "ok"}
 
 
@@ -73,6 +74,7 @@ async def analyze_meeting(
     payload: AnalyzeRequest,
     service: MeetingAnalyzerService = Depends(get_analyzer_service),
 ) -> AnalyzeResponse:
+    """Анализирует расшифровку встречи и возвращает резюме с задачами"""
     try:
         return await service.analyze(payload.transcript)
 

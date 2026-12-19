@@ -28,6 +28,8 @@ def _strip_markdown_fences(raw_text: str) -> str:
 
 
 class MeetingAnalyzerService:
+    """Обеспечивает взаимодействие с LLM для анализа расшифровок встреч"""
+
     def __init__(
         self,
         client: AsyncOpenAI | None = None,
@@ -37,6 +39,7 @@ class MeetingAnalyzerService:
             "LLM_MODEL",
             "nvidia/nemotron-3-ultra-550b-a55b:free",
         )
+        self.client: AsyncOpenAI | None
 
         if client is not None:
             # Позволяет передавать готовый клиент, например в тестах.
@@ -59,6 +62,7 @@ class MeetingAnalyzerService:
                 )
 
     async def analyze(self, transcript: str) -> AnalyzeResponse:
+        """Отправляет расшифровку в LLM и валидирует структурированный ответ"""
         if self.client is None:
             raise LLMServiceError(
                 "На сервере не настроен ключ LLM_API_KEY.",
@@ -77,15 +81,13 @@ class MeetingAnalyzerService:
 
         except APITimeoutError as exc:
             raise LLMServiceError(
-                "Превышено время ожидания ответа от нейросети. "
-                "Попробуйте повторить запрос.",
+                "Превышено время ожидания ответа от нейросети. Попробуйте повторить запрос.",
                 status_code=504,
             ) from exc
 
         except RateLimitError as exc:
             raise LLMServiceError(
-                "Превышен лимит запросов к API модели. "
-                "Подождите немного и повторите попытку.",
+                "Превышен лимит запросов к API модели. Подождите немного и повторите попытку.",
                 status_code=429,
             ) from exc
 
@@ -105,8 +107,7 @@ class MeetingAnalyzerService:
 
         if choice.finish_reason == "length":
             raise LLMServiceError(
-                "Ответ модели оказался слишком длинным и был обрезан. "
-                "Попробуйте повторить запрос.",
+                "Ответ модели оказался слишком длинным и был обрезан. Попробуйте повторить запрос.",
                 status_code=502,
             )
 
@@ -125,7 +126,6 @@ class MeetingAnalyzerService:
 
         except ValidationError as exc:
             raise LLMServiceError(
-                "Не удалось распознать структуру ответа от модели. "
-                "Попробуйте повторить запрос.",
+                "Не удалось распознать структуру ответа от модели. Попробуйте повторить запрос.",
                 status_code=502,
             ) from exc

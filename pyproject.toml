@@ -35,7 +35,8 @@ lint = [
 dev = [
     "pytest (>=9.2.0,<10.0.0)",
     "pytest-asyncio (>=1.5.0,<2.0.0)",
-    "httpx (>=0.29.0,<0.30.0)"
+    "httpx (>=0.29.0,<0.30.0)",
+    "pytest-cov (>=7.1.0,<8.0.0)"
 ]
 
 [tool.ruff]
@@ -69,6 +70,7 @@ check_untyped_defs = true
 ignore_missing_imports = true
 exclude = '(venv|\.venv|alembic)'
 plugins = ["pydantic.mypy"]
+files = ["backend/app"]
 
 [tool.pytest.ini_options]
 pythonpath = [".."]

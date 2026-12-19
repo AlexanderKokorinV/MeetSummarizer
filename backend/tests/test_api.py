@@ -25,9 +25,7 @@ def _mock_service_with_response(
     mock_completion = MagicMock()
     mock_completion.choices = [mock_choice]
 
-    mock_openai.chat.completions.create = AsyncMock(
-        return_value=mock_completion
-    )
+    mock_openai.chat.completions.create = AsyncMock(return_value=mock_completion)
 
     return MeetingAnalyzerService(
         client=mock_openai,
@@ -83,8 +81,7 @@ def test_analyze_success_with_tasks_and_null_deadlines(
         "/api/analyze",
         json={
             "transcript": (
-                "Договорились выпустить первую версию в пятницу. "
-                "Аня подготовит макет, Борис проверит форму."
+                "Договорились выпустить первую версию в пятницу. Аня подготовит макет, Борис проверит форму."
             )
         },
     )
@@ -131,9 +128,7 @@ def test_analyze_llm_timeout_returns_504(
 ):
     mock_openai = MagicMock()
 
-    mock_openai.chat.completions.create = AsyncMock(
-        side_effect=APITimeoutError(request=MagicMock())
-    )
+    mock_openai.chat.completions.create = AsyncMock(side_effect=APITimeoutError(request=MagicMock()))
 
     service = MeetingAnalyzerService(
         client=mock_openai,
