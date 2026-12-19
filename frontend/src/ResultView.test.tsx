@@ -1,9 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { ResultView } from "./components/ResultView";
-import type { AnalyzeResponse } from "../types/meeting";
+import type { AnalyzeResponse } from "./types/meeting";
 import userEvent from "@testing-library/user-event";
-import { afterEach, vi } from "vitest";
+import { vi } from "vitest";
 
 describe("ResultView", () => {
 
